@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РентгенТренер</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e14;--p:#0f141d;--p2:#141b26;--ln:#1f2a38;--ink:#e8eef6;--dim:#8694a8;--fnt:#566377;--a:#3df5b8;--ad:#1a8a66;--w:#ff5d6c;--wd:#7a2b32;--g:#ffc24b;--film:#02060a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(61,245,184,.06),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(255,194,75,.05),transparent 60%),var(--bg);color:var(--ink);font-family:'Archivo',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+header{border-bottom:1px solid var(--ln);padding:20px 0;margin-bottom:32px;background:rgba(10,14,20,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:42px;height:42px;border:1.5px solid var(--a);border-radius:8px;display:grid;place-items:center;position:relative;background:linear-gradient(160deg,rgba(61,245,184,.14),transparent)}
+.logo::before,.logo::after{content:"";position:absolute;background:var(--a)}
+.logo::before{width:15px;height:1.5px;box-shadow:0 -5px 0 var(--a),0 5px 0 var(--a)}
+.logo::after{height:15px;width:1.5px;box-shadow:-5px 0 0 var(--a),5px 0 0 var(--a);opacity:.45}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.brand .sub{font-family:'Spline Sans Mono',monospace;font-size:10px;color:var(--fnt);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{border:1px solid var(--ln);border-radius:8px;padding:7px 13px;background:var(--p);min-width:70px;text-align:center}
+.stat .v{font-family:'Spline Sans Mono',monospace;font-size:17px;font-weight:600;line-height:1}
+.stat .l{font-size:9px;color:var(--fnt);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+.stat.acc .v{color:var(--a)}.stat.strk .v{color:var(--g)}
+.pbar{height:3px;background:var(--ln);border-radius:99px;overflow:hidden;margin-bottom:28px}
+.pfill{height:100%;background:linear-gradient(90deg,var(--ad),var(--a));width:0;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.game{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start}
+@media(max-width:880px){.game{grid-template-columns:1fr}}
+.vcard{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--p)}
+.vtop{display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border-bottom:1px solid var(--ln);background:var(--p2)}
+.cid{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:1px}
+.cid b{color:var(--a)}
+.vtools{display:flex;gap:6px}
+.vtbtn{background:transparent;border:1px solid var(--ln);color:var(--dim);font-family:'Spline Sans Mono',monospace;font-size:10px;padding:4px 9px;border-radius:5px;cursor:pointer;transition:.15s;letter-spacing:.5px}
+.vtbtn:hover{border-color:var(--a);color:var(--a)}
+.vtbtn.on{background:var(--a);color:var(--film);border-color:var(--a);font-weight:600}
+.film{position:relative;background:var(--film);aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;cursor:default}
+.film img{width:100%;height:100%;object-fit:contain;display:block;transition:filter .25s,transform .3s;transform-origin:center;opacity:0}
+.film.inv img{filter:invert(1) contrast(1.08)}
+.film.zoom img{transform:scale(1.9);cursor:crosshair}
+.corner{position:absolute;font-family:'Spline Sans Mono',monospace;font-size:9px;color:rgba(61,245,184,.4);letter-spacing:.8px;pointer-events:none;user-select:none}
+.c-tl{top:9px;left:11px}.c-tr{top:9px;right:11px;text-align:right}
+.c-bl{bottom:9px;left:11px}.c-br{bottom:9px;right:11px;text-align:right}
+.fload{position:absolute;inset:0;display:grid;place-items:center;color:var(--fnt);font-family:'Spline Sans Mono',monospace;font-size:12px;background:rgba(2,6,10,.97);text-align:center;padding:16px;z-index:2}
+.spin{width:28px;height:28px;border:2px solid var(--ln);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vmeta{padding:9px 16px;border-top:1px solid var(--ln);background:var(--p2);font-family:'Spline Sans Mono',monospace;font-size:10px;color:var(--fnt);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qpanel{display:flex;flex-direction:column;gap:13px}
+.qhead{border:1px solid var(--ln);border-radius:12px;padding:16px 18px;background:var(--p)}
+.qtag{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--a);border:1px solid var(--ad);padding:3px 8px;border-radius:4px;margin-bottom:11px}
+.qhead h2{font-size:17px;font-weight:700;line-height:1.4}
+.trow{display:flex;align-items:center;gap:9px;margin-top:13px}
+.tbar{flex:1;height:4px;background:var(--ln);border-radius:99px;overflow:hidden}
+.tfill{height:100%;background:var(--a);width:100%;transition:width 1s linear,background .3s}
+.tnum{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--dim);min-width:28px;text-align:right}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{text-align:left;border:1px solid var(--ln);background:var(--p);color:var(--ink);padding:14px 16px;border-radius:10px;cursor:pointer;font-family:'Archivo',sans-serif;font-size:14px;font-weight:500;transition:.15s;display:flex;align-items:center;gap:12px;width:100%}
+.opt:hover:not(:disabled){border-color:var(--a);background:var(--p2);transform:translateX(3px)}
+.opt:disabled{cursor:default}
+.opt .key{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--fnt);border:1px solid var(--ln);width:23px;height:23px;border-radius:5px;display:grid;place-items:center;flex-shrink:0;transition:.15s}
+.opt:hover:not(:disabled) .key{border-color:var(--a);color:var(--a)}
+.opt.correct{border-color:var(--a);background:rgba(61,245,184,.09)}
+.opt.correct .key{background:var(--a);color:var(--film);border-color:var(--a)}
+.opt.wrong{border-color:var(--w);background:rgba(255,93,108,.08)}
+.opt.wrong .key{background:var(--w);color:#fff;border-color:var(--w)}
+.opt.dim{opacity:.35}
+.verdict{border-radius:11px;padding:16px 18px;border:1px solid var(--ln);background:var(--p);animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.verdict.good{border-color:var(--ad);background:linear-gradient(160deg,rgba(61,245,184,.07),var(--p))}
+.verdict.bad{border-color:var(--wd);background:linear-gradient(160deg,rgba(255,93,108,.06),var(--p))}
+.vhead{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.vhead .ic{font-size:18px}
+.vhead h3{font-size:15px;font-weight:800}
+.verdict.good .vhead h3{color:var(--a)}.verdict.bad .vhead h3{color:var(--w)}
+.vdx{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--dim);margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ln)}
+.vdx b{color:var(--ink)}
+.vexpl{font-size:13px;line-height:1.65;color:var(--dim)}
+.vexpl b{color:var(--ink)}
+.nbtn{width:100%;margin-top:4px;padding:14px;border:none;border-radius:9px;background:var(--a);color:var(--film);font-family:'Archivo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;transition:.15s;text-transform:uppercase}
+.nbtn:hover{background:#5effc8;box-shadow:0 8px 24px rgba(61,245,184,.22)}
+.screen{border:1px solid var(--ln);border-radius:16px;padding:44px 40px;background:var(--p);text-align:center;max-width:640px;margin:40px auto}
+.screen .big{font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:8px;line-height:1.2}
+.hl{color:var(--a)}
+.screen p{color:var(--dim);font-size:14px;line-height:1.7;margin-bottom:12px}
+.smeta{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--fnt);border:1px solid var(--ln);border-radius:8px;padding:13px 17px;margin:20px 0;text-align:left;line-height:2}
+.smeta b{color:var(--a)}
+.sbtn{padding:15px 40px;border:none;border-radius:10px;background:var(--a);color:var(--film);font-family:'Archivo',sans-serif;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.4px;text-transform:uppercase;transition:.15s}
+.sbtn:hover{background:#5effc8;transform:translateY(-2px);box-shadow:0 10px 28px rgba(61,245,184,.28)}
+.sbtn2{background:transparent;border:1px solid var(--ln);color:var(--dim);padding:12px 24px;border-radius:8px;font-family:'Archivo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-left:9px;transition:.15s}
+.sbtn2:hover{border-color:var(--dim);color:var(--ink)}
+.sgrid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.sbox{border:1px solid var(--ln);border-radius:10px;padding:18px 26px;background:var(--p2);min-width:120px}
+.sbox .n{font-family:'Spline Sans Mono',monospace;font-size:30px;font-weight:600}
+.sbox .lb{font-size:10px;color:var(--fnt);text-transform:uppercase;letter-spacing:1.5px;margin-top:5px}
+.sbox.a .n{color:var(--a)}.sbox.b .n{color:var(--g)}
+footer{text-align:center;padding:36px 0 26px;margin-top:48px;border-top:1px solid var(--ln);color:var(--fnt);font-family:'Spline Sans Mono',monospace;font-size:10px;line-height:1.9}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dotted var(--fnt)}
+.disc{color:var(--w);opacity:.65;margin-top:7px}
+.src-block{margin-top:12px;border-top:1px solid var(--ln);padding-top:11px;display:flex;flex-direction:column;gap:7px}
+.src-row{display:flex;align-items:flex-start;gap:8px;font-size:12px}
+.src-row .lbl{font-family:'Spline Sans Mono',monospace;font-size:10px;color:var(--fnt);text-transform:uppercase;letter-spacing:1px;min-width:54px;padding-top:1px;flex-shrink:0}
+.src-row .val{color:var(--dim);line-height:1.5}
+.src-row a{color:var(--a);text-decoration:none;border-bottom:1px solid var(--ad);word-break:break-all}
+.src-row a:hover{color:#5effc8}
+.hidden{display:none!important}
+.kbh{font-family:'Spline Sans Mono',monospace;font-size:10px;color:var(--fnt);text-align:center;margin-top:6px}
+#loadscreen{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:100}
+.lspin{width:48px;height:48px;border:3px solid var(--ln);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+.ltxt{font-family:'Spline Sans Mono',monospace;font-size:13px;color:var(--dim);text-align:center;line-height:1.8}
+.ltxt b{color:var(--a)}
+.ltxt small{font-size:10px;opacity:.6}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loadscreen">
+  <div>
+    <div class="lspin"></div>
+    <div class="ltxt">
+      Завантаження датасету…<br>
+      <b id="ldcount">0</b> рентгенів<br>
+      <small>raw.githubusercontent.com/ieee8023/covid-chestxray-dataset</small>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap hbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div><h1>РентгенТренер</h1><div class="sub">COVID-19 CXR Dataset · ~480 рентгенів</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="st-case">—</div><div class="l">Випадок</div></div>
+      <div class="stat acc"><div class="v" id="st-acc">—</div><div class="l">Точність</div></div>
+      <div class="stat strk"><div class="v" id="st-streak">0</div><div class="l">Серія</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+
+  <div id="start" class="screen hidden">
+    <div class="big">Тренажер <span class="hl">рентгенодіагностики</span></div>
+    <p>Реальні рентгенограми ОГК з відкритого датасету<br>
+      <b style="color:var(--ink)">ieee8023/covid-chestxray-dataset</b> (Університет Монреаль · ~950 рядків metadata.csv).<br>
+      Зображення завантажуються з GitHub напряму у вашому браузері.</p>
+    <div class="smeta" id="smeta">
+      › Рентгенів завантажено: <b id="sm-count">…</b><br>
+      › Діагнози: COVID-19, SARS, пневмонія, ARDS, норма та ін.<br>
+      › Клавіші <b>1–4</b> — вибір · <b>Enter</b> — далі<br>
+      › Пояснення після кожної відповіді · Прогрес зберігається
+    </div>
+    <button class="sbtn" id="btnStart">Почати</button>
+
+    <div class="kbh" style="margin-top:14px">1–4 — вибір · Enter — далі</div>
+  </div>
+
+  <div id="game" class="game hidden">
+    <div class="vcard">
+      <div class="vtop">
+        <div class="cid">CASE <b id="vCase">#001</b> · CXR</div>
+        <div class="vtools">
+          <button class="vtbtn" id="tInv">INV</button>
+          <button class="vtbtn" id="tZoom">ZOOM</button>
+        </div>
+      </div>
+      <div class="film" id="film">
+        <div class="fload" id="fload"><div><div class="spin"></div>Завантаження…</div></div>
+        <span class="corner c-tl" id="cProj">PA</span>
+        <span class="corner c-tr">R · L</span>
+        <span class="corner c-bl" id="cDx" style="color:rgba(255,93,108,0)">—</span>
+        <span class="corner c-br">ieee8023</span>
+        <img id="xray" alt="Рентгенограма ОГК">
+      </div>
+      <div class="vmeta">
+        <span>Проєкція: <span id="mProj">—</span></span>
+        <span id="mFile" style="font-size:9px;max-width:55%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
+      </div>
+    </div>
+
+    <div class="qpanel">
+      <div class="qhead">
+        <span class="qtag">Запитання</span>
+        <h2>Який найбільш імовірний діагноз за цією рентгенограмою?</h2>
+        <div class="trow" id="trow" style="display:none">
+          <div class="tbar"><div class="tfill" id="tfill"></div></div>
+          <div class="tnum" id="tnum">40</div>
+        </div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div id="vwrap"></div>
+    </div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <div class="big">Сесію <span class="hl">завершено</span></div>
+    <p id="endMsg"></p>
+    <div class="sgrid">
+      <div class="sbox a"><div class="n" id="eAcc">0%</div><div class="lb">Точність</div></div>
+      <div class="sbox"><div class="n" id="eScore">0</div><div class="lb">Правильних</div></div>
+      <div class="sbox b"><div class="n" id="eBest">0</div><div class="lb">Краща серія</div></div>
+    </div>
+    <p id="lifetime" style="font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--fnt)"></p>
+    <div style="margin-top:22px">
+      <button class="sbtn" id="btnAgain">Ще раз</button>
+      <button class="sbtn2" id="btnReset">Скинути</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    Датасет: <a href="https://github.com/ieee8023/covid-chestxray-dataset" target="_blank">ieee8023/covid-chestxray-dataset</a>
+    (Cohen et al., Univ. of Montreal · Apache 2.0 / CC BY 4.0)<br>
+    <div class="disc">⚠ Виключно для навчання. НЕ для клінічної діагностики реальних пацієнтів.</div>
+  </div>
+</footer>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const CSV_URL = "https://raw.githubusercontent.com/ieee8023/covid-chestxray-dataset/master/metadata.csv";
+const IMG_BASE = "https://raw.githubusercontent.com/ieee8023/covid-chestxray-dataset/master/images/";
+const LS_KEY = "radiotrainer_v3";
+
+// Маппінг: точні рядки з колонки "finding" → діагноз для тренажера
+// Порядок важливий: специфічніші перші
+const DX_MAP = [
+  // ── COVID-19 ──────────────────────────────────────────────────────────────
+  { match: s => s === "COVID-19" || s.startsWith("Pneumonia/Viral/COVID-19"),
+    label: "COVID-19 пневмонія",
+    expl: "Двобічні матово-скляні затемнення з <b>периферичним та нижньочастковим розподілом</b> — класичний патерн COVID-19. Серцева тінь нормальна. Відрізняється від набряку (немає лінії Керлі, серце не збільшене) і від бактеріальної пневмонії (двобічність, «географічні» обриси)."
+  },
+  // ── SARS ──────────────────────────────────────────────────────────────────
+  { match: s => s === "SARS" || s.includes("/SARS"),
+    label: "SARS / Тяжка вірусна пневмонія",
+    expl: "Вогнищева консолідація з тенденцією до двобічного прогресування. <b>SARS</b> дає картину, схожу на COVID-19. Ущільнення без втрати об'єму частки (відміна від ателектазу). Клінічно: висока температура, виражена задишка, лімфопенія."
+  },
+  // ── ARDS ──────────────────────────────────────────────────────────────────
+  { match: s => s === "ARDS" || s.includes("ARDS"),
+    label: "ARDS (дихальний дистрес-синдром)",
+    expl: "<b>Дифузні двобічні консолідати</b> — «білі легені». Серце НЕ збільшене (відміна від кардіогенного набряку). ARDS — ускладнення сепсису, пневмонії, травми. Прогностично серйозна картина."
+  },
+  // ── No Finding ────────────────────────────────────────────────────────────
+  { match: s => s === "No Finding",
+    label: "Норма (без патології)",
+    expl: "<b>Нормальна рентгенограма:</b> чисті прозорі легеневі поля, кардіоторакальний індекс < 0.5, вільні реберно-діафрагмальні синуси, симетричні куполи діафрагми, нормальний судинний малюнок. Впевнено виключити патологію — ключова навичка радіолога."
+  },
+  // ── Streptococcus ─────────────────────────────────────────────────────────
+  { match: s => s.includes("Streptococcus"),
+    label: "Streptococcus pneumoniae",
+    expl: "<b>Лобарна консолідація</b> — типова для Streptococcus pneumoniae. Зазвичай однобічна, чіткий контур, часто з повітряною бронхограмою. Гостре начало, висока температура, продуктивний кашель."
+  },
+  // ── Klebsiella ────────────────────────────────────────────────────────────
+  { match: s => s.includes("Klebsiella"),
+    label: "Klebsiella пневмонія",
+    expl: "Масивна консолідація, часто з <b>«роздутою часткою»</b> (fissure bulging) — характерна ознака Klebsiella. Схильна до некрозу і абсцедування. Типова у алкоголіків та імунокомпрометованих."
+  },
+  // ── Legionella ────────────────────────────────────────────────────────────
+  { match: s => s.includes("Legionella"),
+    label: "Legionella пневмонія",
+    expl: "Мультилобарна консолідація, схожа на COVID-19. <b>Legionella</b> дає позалегеневі симптоми: гіпонатріємія, ураження нирок, висока ЛДГ. Часто помилково діагностується як COVID."
+  },
+  // ── Pneumocystis ──────────────────────────────────────────────────────────
+  { match: s => s.includes("Pneumocystis"),
+    label: "Pneumocystis jirovecii (PCP)",
+    expl: "Дифузні двобічні матово-скляні затемнення у <b>імунокомпрометованих</b> пацієнтів (ВІЛ, хіміотерапія). «Крилоподібна» прикоренева картина. Ранній рентген може бути нормальним — КТ чутливіша."
+  },
+  // ── Tuberculosis ──────────────────────────────────────────────────────────
+  { match: s => s.includes("Tuberculosis") || s.includes("tuberculosis"),
+    label: "Туберкульоз",
+    expl: "<b>Верхньочасткова локалізація</b> — класика туберкульозу. Кавернозні порожнини, вузлові тіні, кальцинати. Міліарний ТБ дає дрібновузлову картину по всіх полях. Важливо: у ВІЛ+ пацієнтів ТБ може бути атиповим."
+  },
+  // ── Загальна пневмонія (як fallback) ─────────────────────────────────────
+  { match: s => s.includes("Pneumonia") || s.includes("pneumonia"),
+    label: "Пневмонія (неуточнена)",
+    expl: "Вогнищева або сегментарна <b>консолідація</b>. Бактеріальна — частіше однобічна, лобарна, з повітряною бронхограмою. Вірусна — дифузніший «матовий» патерн. Для уточнення збудника потрібні культуральні дослідження."
+  },
+];
+
+// Дистрактори для варіантів відповіді
+const DISTRACTORS = [
+  "Норма (без патології)",
+  "Кардіомегалія",
+  "Пневмоторакс",
+  "Плевральний випіт",
+  "Ателектаз",
+  "Туберкульоз",
+  "Набряк легень",
+  "Легеневий вузол",
+  "ARDS (дихальний дистрес-синдром)",
+  "COVID-19 пневмонія",
+  "SARS / Тяжка вірусна пневмонія",
+  "Streptococcus pneumoniae",
+  "Pneumocystis jirovecii (PCP)",
+  "Klebsiella пневмонія",
+  "Пневмонія (неуточнена)",
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let ALL_CASES = [];   // все що завантажили з CSV
+let pool = [], idx = 0, score = 0, answered = 0, streak = 0, bestStreak = 0;
+let timer = null, timeLeft = 40, useTimer = true, locked = false;
+let life = loadLife();
+
+function loadLife(){
+  try{ const r=localStorage.getItem(LS_KEY); if(r) return JSON.parse(r); }catch(e){}
+  return {games:0,totalAnswered:0,totalCorrect:0,bestStreak:0};
+}
+function saveLife(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(life)); }catch(e){} }
+
+// ─── PARSE CSV ────────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = parseCSVLine(lines[0]);
+  const rows = [];
+  for(let i=1; i<lines.length; i++){
+    const vals = parseCSVLine(lines[i]);
+    const row = {};
+    headers.forEach((h,j) => row[h.trim()] = (vals[j]||'').trim());
+    rows.push(row);
+  }
+  return rows;
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for(let i=0; i<line.length; i++){
+    if(line[i]==='"'){ inQ=!inQ; continue; }
+    if(line[i]===',' && !inQ){ result.push(cur); cur=''; continue; }
+    cur += line[i];
+  }
+  result.push(cur);
+  return result;
+}
+
+function buildCases(rows) {
+  const cases = [];
+  for(const row of rows){
+    const filename = (row['filename']||'').trim();
+    const finding = (row['finding']||'').trim();
+    const view = (row['view']||'PA').trim();
+    const modality = (row['modality']||'').trim();
+
+    // Тільки рентгени (не КТ), тільки фронтальні проєкції, тільки зображення
+    if(modality && modality.toLowerCase() !== 'x-ray') continue;
+    if(!filename || !(filename.match(/\.(jpg|jpeg|png)$/i))) continue;
+    if(view !== 'PA' && view !== 'AP') continue;
+    if(!finding) continue;
+
+    // Знаходимо відповідний діагноз (точний match)
+    let matched = null;
+    for(const dx of DX_MAP){
+      if(dx.match(finding)){ matched = dx; break; }
+    }
+    if(!matched) continue;
+
+    cases.push({
+      filename,
+      view,
+      finding,
+      dx: matched.label,
+      expl: matched.expl,
+      url:   (row['url']||'').trim(),
+      doi:   (row['doi']||'').trim(),
+      notes: (row['clinical notes']||'').trim(),
+      location: (row['location']||'').trim(),
+      date:  (row['date']||'').trim(),
+    });
+  }
+  return cases;
+}
+
+function makeOptions(correctLabel) {
+  // Зібрати 3 відволікаючі варіанти (не правильна відповідь)
+  const pool = DISTRACTORS.filter(d => d !== correctLabel);
+  // Перемішати
+  for(let i=pool.length-1; i>0; i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  const wrong = pool.slice(0,3);
+  const all = [...wrong, correctLabel];
+  // Перемішати позицію правильної відповіді
+  for(let i=all.length-1; i>0; i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [all[i],all[j]]=[all[j],all[i]];
+  }
+  return { options: all, correct: all.indexOf(correctLabel) };
+}
+
+// ─── LOAD CSV ─────────────────────────────────────────────────────────────────
+async function loadDataset() {
+  try {
+    const resp = await fetch(CSV_URL);
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const text = await resp.text();
+    const rows = parseCSV(text);
+    document.getElementById('ldcount').textContent = rows.length;
+    ALL_CASES = buildCases(rows);
+    document.getElementById('ldcount').textContent = ALL_CASES.length + ' рентгенів';
+    document.getElementById('sm-count').textContent = ALL_CASES.length;
+    document.getElementById('loadscreen').style.display='none';
+    document.getElementById('start').classList.remove('hidden');
+  } catch(e) {
+    document.getElementById('loadscreen').innerHTML =
+      '<div style="text-align:center;color:#ff5d6c;font-family:monospace;padding:30px;max-width:500px">' +
+      '<div style="font-size:24px;margin-bottom:12px">✕</div>' +
+      '<b>Не вдалося завантажити датасет</b><br><br>' +
+      'Потрібне з\'єднання з інтернетом.<br>' +
+      'Джерело: <span style="color:#8694a8">raw.githubusercontent.com</span><br><br>' +
+      '<span style="color:#566377;font-size:11px">'+e.message+'</span>' +
+      '</div>';
+  }
+}
+
+// ─── GAME LOGIC ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const elStart=$('start'), elGame=$('game'), elEnd=$('end');
+
+$('btnStart').onclick = () => begin();
+$('btnAgain').onclick = () => begin();
+$('btnReset').onclick = () => {
+  life={games:0,totalAnswered:0,totalCorrect:0,bestStreak:0}; saveLife(); renderLifetime();
+};
+
+function begin() {
+  // таймер вимкнено
+  // Перемішати ВСІ кейси, взяти перші 20 для сесії (щоб не нудно)
+  const shuffled = [...ALL_CASES].sort(() => Math.random() - .5);
+  pool = shuffled.slice(0, Math.min(20, shuffled.length));
+  idx=0; score=0; answered=0; streak=0; bestStreak=0;
+  elStart.classList.add('hidden');
+  elEnd.classList.add('hidden');
+  elGame.classList.remove('hidden');
+  $('trow').style.display = 'none';
+  loadCase();
+}
+
+function loadCase() {
+  locked = false;
+  const c = pool[idx];
+  const { options, correct } = makeOptions(c.dx);
+  c._opts = options; c._correct = correct;
+
+  $('vwrap').innerHTML = '';
+  const film = $('film');
+  film.classList.remove('inv','zoom');
+  $('tInv').classList.remove('on'); $('tZoom').classList.remove('on');
+
+  const fload = $('fload');
+  fload.style.display = 'grid';
+  fload.innerHTML = '<div><div class="spin"></div>' + c.filename + '</div>';
+  const xray = $('xray');
+  xray.style.opacity = '0';
+
+  xray.onload = () => { fload.style.display='none'; xray.style.opacity='1'; };
+  xray.onerror = () => {
+    fload.innerHTML = '<div style="color:var(--w);font-size:11px;padding:10px;text-align:center">'+
+      '✕ Файл не знайдено<br><span style="color:var(--fnt);font-size:10px">'+c.filename+'</span></div>';
+    // авто-перехід через 1.5с якщо знімок не завантажується
+    setTimeout(() => { if(!locked) skipCase(); }, 2000);
+  };
+  xray.src = IMG_BASE + c.filename;
+
+  $('vCase').textContent = '#' + String(idx+1).padStart(3,'0');
+  $('mProj').textContent = c.view;
+  $('cProj').textContent = c.view;
+  $('mFile').textContent = c.filename;
+  refreshStats();
+
+  const ow = $('opts'); ow.innerHTML = '';
+  options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="key">'+(i+1)+'</span><span>'+opt+'</span>';
+    b.onclick = () => choose(i);
+    ow.appendChild(b);
+  });
+
+  clearInterval(timer); // таймер вимкнено
+}
+
+function skipCase() {
+  // пропустити знімок що не завантажився
+  idx++;
+  if(idx >= pool.length){ finish(); return; }
+  loadCase();
+}
+
+function updateTimer() {
+  $('tnum').textContent = Math.max(timeLeft, 0);
+  const f = $('tfill');
+  f.style.width = (timeLeft/40*100) + '%';
+  f.style.background = timeLeft<=10 ? 'var(--w)' : timeLeft<=20 ? 'var(--g)' : 'var(--a)';
+}
+
+function buildSrcBlock(c) {
+  let rows = '';
+  if(c.notes)
+    rows += '<div class="src-row"><span class="lbl">Клініка</span><span class="val">'+escH(c.notes)+'</span></div>';
+  if(c.location)
+    rows += '<div class="src-row"><span class="lbl">Заклад</span><span class="val">'+escH(c.location)+(c.date?' · '+escH(c.date):'')+'</span></div>';
+  const imgUrl = "https://raw.githubusercontent.com/ieee8023/covid-chestxray-dataset/master/images/"+c.filename;
+  rows += '<div class="src-row"><span class="lbl">Файл</span><span class="val"><a href="'+imgUrl+'" target="_blank">'+escH(c.filename)+'</a></span></div>';
+  if(c.url)
+    rows += '<div class="src-row"><span class="lbl">Стаття</span><span class="val"><a href="'+escH(c.url)+'" target="_blank">'+(c.doi||c.url)+'</a></span></div>';
+  if(!rows) return '';
+  return '<div class="src-block">'+rows+'</div>';
+}
+
+function escH(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function choose(i) {
+  if(locked) return;
+  locked = true; clearInterval(timer);
+  const c = pool[idx];
+  document.querySelectorAll('.opt').forEach((b,bi) => {
+    b.disabled = true;
+    if(bi === c._correct) b.classList.add('correct');
+    else if(bi === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const ok = i === c._correct;
+  answered++;
+  if(ok){ score++; streak++; bestStreak=Math.max(bestStreak,streak); }
+  else streak = 0;
+  life.totalAnswered++; if(ok) life.totalCorrect++;
+  life.bestStreak = Math.max(life.bestStreak, bestStreak);
+  saveLife(); refreshStats();
+
+  const v = document.createElement('div');
+  v.className = 'verdict ' + (ok ? 'good' : 'bad');
+  v.innerHTML =
+    '<div class="vhead"><span class="ic">'+(ok?'✓':'✕')+'</span>' +
+    '<h3>'+(ok?'Правильно':(i===-1?'Час вийшов':'Помилка'))+'</h3></div>' +
+    '<div class="vdx">Правильний діагноз: <b>'+c.dx+'</b></div>' +
+    '<div class="vexpl">'+c.expl+'</div>' +
+    buildSrcBlock(c) +
+    '<button class="nbtn" id="btnNext">'+(idx+1<pool.length?'Наступний →':'Завершити сесію')+'</button>';
+  $('vwrap').appendChild(v);
+  $('btnNext').onclick = next;
+  $('btnNext').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function next() {
+  idx++;
+  if(idx >= pool.length){ finish(); return; }
+  loadCase();
+}
+
+function refreshStats() {
+  $('st-acc').textContent = answered ? Math.round(score/answered*100)+'%' : '—';
+  $('st-streak').textContent = streak;
+  $('st-case').textContent = (idx+(locked?1:0)) + '/' + pool.length;
+  $('pfill').style.width = ((idx+(locked?1:0))/pool.length*100) + '%';
+}
+
+function finish() {
+  clearInterval(timer); life.games++; saveLife();
+  elGame.classList.add('hidden'); elEnd.classList.remove('hidden');
+  const acc = answered ? Math.round(score/answered*100) : 0;
+  $('eAcc').textContent = acc+'%';
+  $('eScore').textContent = score+'/'+answered;
+  $('eBest').textContent = bestStreak;
+  const msgs = [
+    'Потрібно більше практики — повторіть ознаки основних патернів.',
+    'Є над чим попрацювати. Систематизуйте підхід (ABCDE).',
+    'Добре! Відпрацьовуйте диференціацію схожих патернів.',
+    'Відмінно — рівень досвідченого радіолога.',
+  ];
+  $('endMsg').textContent = msgs[acc>=90?3:acc>=70?2:acc>=50?1:0];
+  renderLifetime();
+}
+
+function renderLifetime() {
+  const la = life.totalAnswered ? Math.round(life.totalCorrect/life.totalAnswered*100) : 0;
+  $('lifetime').textContent = 'Загалом: '+life.games+' сесій · '+
+    life.totalCorrect+'/'+life.totalAnswered+' ('+la+'%) · рекорд '+life.bestStreak;
+}
+
+// ─── VIEWER ───────────────────────────────────────────────────────────────────
+$('tInv').onclick = function(){ $('film').classList.toggle('inv'); this.classList.toggle('on'); };
+$('tZoom').onclick = function(){ $('film').classList.toggle('zoom'); this.classList.toggle('on'); };
+$('film').addEventListener('mousemove', e => {
+  if(!$('film').classList.contains('zoom')) return;
+  const r = $('film').getBoundingClientRect();
+  $('xray').style.transformOrigin =
+    ((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%';
+});
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(elGame.classList.contains('hidden')) return;
+  if(['1','2','3','4'].includes(e.key)){
+    const b = document.querySelectorAll('.opt')[+e.key-1];
+    if(b && !b.disabled) b.click();
+  }
+  if(e.key==='Enter'){ const n=$('btnNext'); if(n) n.click(); }
+});
+
+renderLifetime();
+loadDataset();
+</script>
+</body>
+</html>
